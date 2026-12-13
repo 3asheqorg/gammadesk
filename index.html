@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GammaDesk v2.5.0 | منصة تحليل الجاما وتدفقات الخيارات</title>
+  <meta name="description" content="GammaDesk v2.5.0 - منصة احترافية لتحليل تعرض الجاما (GEX) وتدفقات عقود الخيارات المؤسسية مع دعم ويدجت iOS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0B0E14;
+      --bg-card: #131822;
+      --bg-card-hover: #18202E;
+      --border-color: #1F2937;
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --accent-green: #10B981;
+      --accent-red: #EF4444;
+      --accent-blue: #3B82F6;
+      --accent-amber: #F59E0B;
+      --font-ar: 'IBM Plex Sans Arabic', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-display: 'Barlow Condensed', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-ar);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .display-font {
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.9rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10B981, #3B82F6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .version-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-ar);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #374151;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #06130E;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #059669;
+      color: #fff;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 5%;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1rem 3rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--accent-green);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.05rem;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Ticker Tabs */
+    .ticker-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ticker-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ticker-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.15rem;
+      transition: transform 0.2s;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: #2D3748;
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .text-green { color: var(--accent-green); }
+    .text-red { color: var(--accent-red); }
+    .text-blue { color: var(--accent-blue); }
+    .text-amber { color: var(--accent-amber); }
+
+    /* Main Terminal Layout */
+    .terminal-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (max-width: 960px) {
+      .terminal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+    }
+
+    /* Options Flow Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      text-align: right;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+    }
+
+    .badge-call {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .badge-put {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    /* Widget Showcase */
+    .widget-section {
+      margin-bottom: 3rem;
+      padding: 2rem;
+      background: linear-gradient(180deg, rgba(19, 24, 34, 0.85), rgba(11, 14, 20, 0.95));
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+
+    .widgets-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: stretch;
+      margin-top: 1.25rem;
+    }
+
+    .ios-widget-small {
+      width: 185px;
+      height: 185px;
+      background: #161D2B;
+      border: 1px solid #2A364F;
+      border-radius: 24px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .ios-widget-medium {
+      flex: 1;
+      min-width: 310px;
+      max-width: 420px;
+      height: 185px;
+      background: #161D2B;
+      border: 1px solid #2A364F;
+      border-radius: 24px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .widget-levels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: rgba(11, 14, 20, 0.6);
+      padding: 0.6rem;
+      border-radius: 12px;
+    }
+
+    .widget-level-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .widget-level-item strong {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+    }
+
+    /* Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .spec-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+
+    .spec-box h3 {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .spec-box p {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.75rem 5%;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">GD</div>
+      <div class="brand-title">
+        <span>GammaDesk</span>
+        <span class="version-badge">v2.5.0</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="langToggle" onclick="toggleLabels()">EN Terms</button>
+      <button class="btn btn-primary" onclick="refreshSimulation()">تحديث البيانات ↻</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-tag">
+        <span class="pulse-dot"></span>
+        <span data-ar="محطة تحليل الجاما وتدفقات الخيارات المؤسسية" data-en="Institutional Gamma Exposure & Options Flow Terminal">محطة تحليل الجاما وتدفقات الخيارات المؤسسية</span>
+      </div>
+      <h1 data-ar="قراءة دقيقة لمستويات السيولة وصنّاع السوق في الوقت الفعلي" data-en="Real-Time Market Maker Gamma & Liquidity Levels">قراءة دقيقة لمستويات السيولة وصنّاع السوق في الوقت الفعلي</h1>
+      <p data-ar="تطبيق iOS متكامل مع إضافة ويدجت للشاشة الرئيسية لمتابعة صافي الجاما (Net GEX)، ونقطة انعكاس التقلب (Zero Gamma)، وجدران العقود (Call/Put Walls) للأسهم والمؤشرات الأمريكية." data-en="Native iOS & WidgetKit terminal tracking Net GEX, Zero Gamma flip levels, and Call/Put Walls across US equities and indices.">
+        تطبيق iOS متكامل مع إضافة ويدجت للشاشة الرئيسية لمتابعة صافي الجاما (Net GEX)، ونقطة انعكاس التقلب (Zero Gamma)، وجدران العقود (Call/Put Walls) للأسهم والمؤشرات الأمريكية.
+      </p>
+    </section>
+
+    <!-- Live GEX Terminal Simulator -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title" data-ar="📊 محاكي لوحة التحليل المباشر (GEX Terminal)" data-en="📊 Live GEX Terminal Simulator">📊 محاكي لوحة التحليل المباشر (GEX Terminal)</h2>
+        <div class="ticker-bar" id="tickerBar">
+          <button class="ticker-btn active" onclick="selectTicker('SPY')">SPY</button>
+          <button class="ticker-btn" onclick="selectTicker('QQQ')">QQQ</button>
+          <button class="ticker-btn" onclick="selectTicker('NVDA')">NVDA</button>
+          <button class="ticker-btn" onclick="selectTicker('TSLA')">TSLA</button>
+          <button class="ticker-btn" onclick="selectTicker('AAPL')">AAPL</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">
+            <span data-ar="السعر الحالي" data-en="Spot Price">السعر الحالي</span>
+            <span class="mono" id="tickerSymbol">SPY</span>
+          </div>
+          <div class="metric-value" id="spotPrice">$598.40</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">
+            <span data-ar="صافي الجاما (Net GEX)" data-en="Net Gamma Exposure">صافي الجاما (Net GEX)</span>
+            <span class="mono">USD</span>
+          </div>
+          <div class="metric-value text-green" id="netGex">+$4.82B</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">
+            <span data-ar="نقطة الصفر (Zero Gamma)" data-en="Zero Gamma Flip">نقطة الصفر (Zero Gamma)</span>
+            <span class="mono">FLIP</span>
+          </div>
+          <div class="metric-value text-amber" id="zeroGamma">$592.50</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">
+            <span data-ar="جدار الكول / البوت" data-en="Call / Put Wall">جدار الكول / البوت</span>
+            <span class="mono">WALLS</span>
+          </div>
+          <div class="metric-value" style="font-size: 1.3rem;">
+            <span class="text-green" id="callWall">$605</span> / <span class="text-red" id="putWall">$585</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart & Flow -->
+      <div class="terminal-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-ar="توزيع الجاما حسب أسعار التنفيذ (Strike GEX Profile)" data-en="Strike Gamma Exposure Profile">توزيع الجاما حسب أسعار التنفيذ (Strike GEX Profile)</span>
+            <span class="mono" style="font-size: 0.8rem; color: var(--text-secondary);">0DTE + Weekly</span>
+          </div>
+          <canvas id="gexCanvas"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-ar="أحدث التدفقات المؤسسية (Options Flow)" data-en="Institutional Options Flow">أحدث التدفقات المؤسسية (Options Flow)</span>
+            <span class="mono text-green" style="font-size: 0.8rem;">● LIVE</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العقد</th>
+                  <th>النوع</th>
+                  <th>السترايك</th>
+                  <th>السيولة</th>
+                </tr>
+              </thead>
+              <tbody id="flowTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- iOS Widget Extension Preview -->
+    <section class="widget-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-ar="📱 معاينة إضافة الويدجت (GammaWidgetExtension)" data-en="📱 iOS Widget Extension Preview">📱 معاينة إضافة الويدجت (GammaWidgetExtension)</h2>
+          <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 0.25rem;" data-ar="تحديث تلقائي في الخلفية لمتابعة مستويات الجاما مباشرة من شاشة iPhone و iPad." data-en="Background refresh widget bringing key GEX levels straight to your iPhone & iPad home screen.">
+            تحديث تلقائي في الخلفية لمتابعة مستويات الجاما مباشرة من شاشة iPhone و iPad.
+          </p>
+        </div>
+      </div>
+
+      <div class="widgets-container">
+        <!-- Small Widget -->
+        <div class="ios-widget-small">
+          <div class="widget-top">
+            <strong class="mono" style="font-size: 1.1rem;" id="wSmallSym">SPY</strong>
+            <span class="version-badge" style="font-size: 0.65rem;">GEX</span>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">Net Gamma</div>
+            <div class="mono text-green" style="font-size: 1.35rem; font-weight: 700;" id="wSmallGex">+$4.82B</div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
+            <span>Flip:</span>
+            <strong class="mono text-amber" id="wSmallFlip">$592.50</strong>
+          </div>
+        </div>
+
+        <!-- Medium Widget -->
+        <div class="ios-widget-medium">
+          <div class="widget-top">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <strong class="mono" style="font-size: 1.15rem;" id="wMedSym">SPY</strong>
+              <span class="mono" style="font-size: 0.9rem; color: var(--text-secondary);" id="wMedSpot">$598.40</span>
+            </div>
+            <span class="mono text-green" style="font-size: 0.85rem; font-weight: 600;" id="wMedRegime">+POS GAMMA</span>
+          </div>
+
+          <div class="widget-levels">
+            <div class="widget-level-item">
+              <span>Call Wall</span>
+              <strong class="text-green" id="wMedCall">$605.00</strong>
+            </div>
+            <div class="widget-level-item">
+              <span>Zero Gamma</span>
+              <strong class="text-amber" id="wMedZero">$592.50</strong>
+            </div>
+            <div class="widget-level-item">
+              <span>Put Wall</span>
+              <strong class="text-red" id="wMedPut">$585.00</strong>
+            </div>
+          </div>
+
+          <div style="font-size: 0.72rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
+            <span>GammaDesk Widget v2.5.0</span>
+            <span class="mono">Updated Now</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Metadata -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title" data-ar="⚙️ المواصفات التقنية للحزمة" data-en="⚙️ Technical Package Specifications">⚙️ المواصفات التقنية للحزمة</h2>
+      </div>
+      <div class="specs-grid">
+        <div class="spec-box">
+          <h3>Bundle Identifier</h3>
+          <p>com.abusaud.gammadesk</p>
+        </div>
+        <div class="spec-box">
+          <h3>Version & Build</h3>
+          <p>2.5.0 (Build 122)</p>
+        </div>
+        <div class="spec-box">
+          <h3>Platform & Architecture</h3>
+          <p>iOS 17.0+ (iPhone & iPad / arm64)</p>
+        </div>
+        <div class="spec-box">
+          <h3>Extensions & Typography</h3>
+          <p>GammaWidgetExtension • IBM Plex & Barlow</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>GammaDesk v2.5.0 (<span class="mono">com.abusaud.gammadesk</span>) — جاهز للاستضافة المباشرة على GitHub Pages</p>
+  </footer>
+
+  <script>
+    const marketData = {
+      SPY: {
+        spot: 598.40,
+        netGex: '+$4.82B',
+        isPositive: true,
+        zeroGamma: 592.50,
+        callWall: 605,
+        putWall: 585,
+        strikes: [580, 585, 590, 592.5, 595, 598, 600, 605, 610],
+        gexValues: [-1.8, -3.4, -1.2, 0.2, 1.9, 2.7, 3.8, 4.9, 1.5],
+        flows: [
+          { exp: '0DTE', type: 'CALL', strike: '$600C', prem: '$1.42M' },
+          { exp: '2DTE', type: 'CALL', strike: '$605C', prem: '$980K' },
+          { exp: '0DTE', type: 'PUT',  strike: '$590P', prem: '$740K' },
+          { exp: '5DTE', type: 'CALL', strike: '$602C', prem: '$615K' }
+        ]
+      },
+      QQQ: {
+        spot: 514.20,
+        netGex: '+$3.15B',
+        isPositive: true,
+        zeroGamma: 508.00,
+        callWall: 520,
+        putWall: 500,
+        strikes: [495, 500, 505, 508, 512, 515, 518, 520, 525],
+        gexValues: [-1.4, -2.9, -0.9, 0.1, 1.5, 2.3, 2.8, 4.1, 1.2],
+        flows: [
+          { exp: '0DTE', type: 'CALL', strike: '$518C', prem: '$1.15M' },
+          { exp: '3DTE', type: 'PUT',  strike: '$505P', prem: '$820K' },
+          { exp: '0DTE', type: 'CALL', strike: '$520C', prem: '$690K' },
+          { exp: '7DTE', type: 'CALL', strike: '$522C', prem: '$540K' }
+        ]
+      },
+      NVDA: {
+        spot: 138.60,
+        netGex: '+$2.40B',
+        isPositive: true,
+        zeroGamma: 134.00,
+        callWall: 145,
+        putWall: 130,
+        strikes: [125, 130, 132, 134, 136, 138, 140, 145, 150],
+        gexValues: [-1.1, -2.5, -0.8, 0.3, 1.4, 2.1, 3.2, 4.4, 1.9],
+        flows: [
+          { exp: 'Weekly', type: 'CALL', strike: '$142C', prem: '$2.10M' },
+          { exp: 'Weekly', type: 'CALL', strike: '$145C', prem: '$1.65M' },
+          { exp: 'Weekly', type: 'PUT',  strike: '$132P', prem: '$890K' },
+          { exp: '14DTE',  type: 'CALL', strike: '$150C', prem: '$1.20M' }
+        ]
+      },
+      TSLA: {
+        spot: 342.10,
+        netGex: '-$1.18B',
+        isPositive: false,
+        zeroGamma: 350.00,
+        callWall: 360,
+        putWall: 325,
+        strikes: [315, 325, 330, 335, 342, 345, 350, 360, 370],
+        gexValues: [-2.1, -3.8, -2.4, -1.7, -1.2, -0.6, 0.4, 2.9, 1.1],
+        flows: [
+          { exp: 'Weekly', type: 'PUT',  strike: '$330P', prem: '$1.85M' },
+          { exp: 'Weekly', type: 'CALL', strike: '$355C', prem: '$1.30M' },
+          { exp: 'Weekly', type: 'PUT',  strike: '$325P', prem: '$950K' },
+          { exp: '14DTE',  type: 'CALL', strike: '$360C', prem: '$780K' }
+        ]
+      },
+      AAPL: {
+        spot: 246.80,
+        netGex: '+$1.95B',
+        isPositive: true,
+        zeroGamma: 242.50,
+        callWall: 250,
+        putWall: 240,
+        strikes: [235, 237.5, 240, 242.5, 245, 247.5, 250, 252.5, 255],
+        gexValues: [-0.9, -1.6, -2.4, 0.2, 1.3, 2.2, 3.6, 1.4, 0.7],
+        flows: [
+          { exp: 'Weekly', type: 'CALL', strike: '$250C', prem: '$920K' },
+          { exp: 'Weekly', type: 'CALL', strike: '$247.5C', prem: '$640K' },
+          { exp: '14DTE',  type: 'PUT',  strike: '$240P', prem: '$510K' },
+          { exp: 'Weekly', type: 'CALL', strike: '$252.5C', prem: '$430K' }
+        ]
+      }
+    };
+
+    let currentTicker = 'SPY';
+    let isEn = false;
+
+    function selectTicker(symbol) {
+      currentTicker = symbol;
+      document.querySelectorAll('.ticker-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === symbol);
+      });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const data = marketData[currentTicker];
+      document.getElementById('tickerSymbol').textContent = currentTicker;
+      document.getElementById('spotPrice').textContent = `$${data.spot.toFixed(2)}`;
+
+      const netGexEl = document.getElementById('netGex');
+      netGexEl.textContent = data.netGex;
+      netGexEl.className = 'metric-value ' + (data.isPositive ? 'text-green' : 'text-red');
+
+      document.getElementById('zeroGamma').textContent = `$${data.zeroGamma.toFixed(2)}`;
+      document.getElementById('callWall').textContent = `$${data.callWall}`;
+      document.getElementById('putWall').textContent = `$${data.putWall}`;
+
+      // Update Widgets
+      document.getElementById('wSmallSym').textContent = currentTicker;
+      const wSmallGex = document.getElementById('wSmallGex');
+      wSmallGex.textContent = data.netGex;
+      wSmallGex.className = 'mono ' + (data.isPositive ? 'text-green' : 'text-red');
+      document.getElementById('wSmallFlip').textContent = `$${data.zeroGamma.toFixed(2)}`;
+
+      document.getElementById('wMedSym').textContent = currentTicker;
+      document.getElementById('wMedSpot').textContent = `$${data.spot.toFixed(2)}`;
+      const wMedRegime = document.getElementById('wMedRegime');
+      wMedRegime.textContent = data.isPositive ? '+POS GAMMA' : '-NEG GAMMA';
+      wMedRegime.className = 'mono ' + (data.isPositive ? 'text-green' : 'text-red');
+
+      document.getElementById('wMedCall').textContent = `$${data.callWall.toFixed(2)}`;
+      document.getElementById('wMedZero').textContent = `$${data.zeroGamma.toFixed(2)}`;
+      document.getElementById('wMedPut').textContent = `$${data.putWall.toFixed(2)}`;
+
+      // Render Flow Table
+      const tbody = document.getElementById('flowTableBody');
+      tbody.innerHTML = data.flows.map(f => `
+        <tr>
+          <td class="mono">${f.exp}</td>
+          <td><span class="${f.type === 'CALL' ? 'badge-call' : 'badge-put'}">${f.type}</span></td>
+          <td class="mono">${f.strike}</td>
+          <td class="mono" style="font-weight:600;">${f.prem}</td>
+        </tr>
+      `).join('');
+
+      drawChart(data);
+    }
+
+    function drawChart(data) {
+      const canvas = document.getElementById('gexCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const padLeft = 45;
+      const padRight = 20;
+      const padTop = 20;
+      const padBottom = 35;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+      const midY = padTop + chartH / 2;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Zero Line
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, midY);
+      ctx.lineTo(width - padRight, midY);
+      ctx.stroke();
+
+      // Y-axis labels
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('+5B', padLeft - 8, padTop + 10);
+      ctx.fillText('0', padLeft - 8, midY + 4);
+      ctx.fillText('-5B', padLeft - 8, height - padBottom);
+
+      const maxVal = 5.5;
+      const count = data.strikes.length;
+      const slotW = chartW / count;
+      const barW = Math.min(28, slotW * 0.58);
+
+      data.gexValues.forEach((val, idx) => {
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const barH = (Math.abs(val) / maxVal) * (chartH / 2);
+        const y = val >= 0 ? midY - barH : midY;
+
+        ctx.fillStyle = val >= 0 ? '#10B981' : '#EF4444';
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, Math.max(barH, 2), 4);
+        ctx.fill();
+
+        // Strike labels
+        ctx.fillStyle = '#9CA3AF';
+        ctx.textAlign = 'center';
+        ctx.fillText(data.strikes[idx], x + barW / 2, height - 12);
+      });
+    }
+
+    function refreshSimulation() {
+      const data = marketData[currentTicker];
+      const delta = (Math.random() - 0.48) * 0.85;
+      data.spot = +(data.spot + delta).toFixed(2);
+      data.gexValues = data.gexValues.map(v => +(v + (Math.random() - 0.5) * 0.35).toFixed(2));
+      renderDashboard();
+    }
+
+    function toggleLabels() {
+      isEn = !isEn;
+      document.getElementById('langToggle').textContent = isEn ? 'عربي' : 'EN Terms';
+      document.querySelectorAll('[data-ar]').forEach(el => {
+        el.textContent = isEn ? el.getAttribute('data-en') : el.getAttribute('data-ar');
+      });
+    }
+
+    window.addEventListener('resize', () => drawChart(marketData[currentTicker]));
+    window.addEventListener('DOMContentLoaded', renderDashboard);
+  </script>
+</body>
+</html>
